@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitly: Zero to Hero | Short Links and QR Codes</title>
+<meta name="description" content="A friendly, step-by-step guide for beginners on Bitly: short links with custom names, QR codes, click counts, managing links, sharing well, free plan limits, and staying safe with short links.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bitly: Zero to Hero">
+<meta property="og:description" content="Make long links short, easy to say and easy to share, one simple level at a time.">
+<meta name="theme-color" content="#2f6f6a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6f6a'/%3E%3Cpath d='M18 40l10-18 8 12 5-7 7 13z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --surface-2:#f0eee8; --text:#1f2328; --muted:#5a6270;
+  --border:#e2dfd6; --brand:#2f6f6a; --brand-2:#c9792b; --brand-soft:#e3f0ee;
+  --tip:#2f6f6a; --tip-bg:#e6f2f0; --warn:#9a4d0b; --warn-bg:#fbefe1; --check:#3d5a99; --check-bg:#e9eef9;
+  --code-bg:#1e2430; --code-text:#e6e9ef; --c-tag:#7fc8f8; --c-attr:#f5c26b; --c-str:#a8e0a0; --c-com:#8a94a6; --c-cmd:#f39ab8;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --header-h:64px;
+}
+[data-theme="dark"]{
+  --bg:#14171c; --surface:#1b1f26; --surface-2:#232832; --text:#e7e9ee; --muted:#a3abb8;
+  --border:#2e3440; --brand:#6cc3b9; --brand-2:#f0a95c; --brand-soft:#1f3532;
+  --tip:#7fd3c8; --tip-bg:#1b2f2d; --warn:#f3b36f; --warn-bg:#352718; --check:#9db7f5; --check-bg:#1e2740;
+  --code-bg:#0f1218; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 16px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.7 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{color:var(--brand-2)}
+:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--brand);color:#fff;padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;height:var(--header-h);display:flex;align-items:center;gap:12px;padding:0 20px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none;font-size:1.05rem}
+.brand svg{flex:none}
+.top .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
+.icon-btn:hover{border-color:var(--brand)}
+#menuBtn{display:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 20px}
+nav.toc{position:sticky;top:calc(var(--header-h) + 20px);align-self:start;max-height:calc(100vh - var(--header-h) - 40px);overflow:auto;padding:8px 4px 24px 0}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:8px 12px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:.95rem;line-height:1.35}
+.toc a:hover{background:var(--surface-2);color:var(--text)}
+.toc a.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.toc .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+.toc a.done .dot{background:var(--brand);border-color:var(--brand);color:#fff}
+.toc .overall{margin:16px 12px 0;font-size:.85rem;color:var(--muted)}
+.meter{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.meter span{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+
+main{min-width:0;padding-bottom:80px}
+
+/* Hero */
+.hero{margin:32px 0 8px;padding:48px 40px;border-radius:24px;background:
+  radial-gradient(1200px 300px at 100% 0,color-mix(in srgb,var(--brand-2) 22%,transparent),transparent 60%),
+  linear-gradient(135deg,var(--brand-soft),var(--surface));border:1px solid var(--border);box-shadow:var(--shadow);display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center}
+.hero .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
+.hero h1{font-size:clamp(2rem,4.5vw,3.1rem);line-height:1.1;margin:.3em 0 .4em;letter-spacing:-.02em}
+.hero p{color:var(--muted);margin:0 0 1.2em;max-width:36em}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600}
+.btn:hover{color:#fff;filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand);margin-left:8px}
+.hero > svg{width:100%;height:auto}
+.path{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none}
+.path li{font-size:.8rem;padding:4px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+
+/* Sections */
+section.level{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:36px 40px;margin:28px 0;box-shadow:var(--shadow)}
+.level-head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.badge{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:56px;padding:0 10px;border-radius:16px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:1.15rem}
+.level-head h2{margin:0;font-size:1.65rem;line-height:1.25;letter-spacing:-.01em}
+.level-head .sub{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.level-head > div{flex:1;min-width:220px}
+.goal{margin:20px 0;padding:14px 18px;border-radius:12px;background:var(--surface-2);font-size:.98rem}
+.goal strong{color:var(--brand)}
+h3{font-size:1.2rem;margin:1.6em 0 .4em}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps > li{counter-increment:s;position:relative;padding:0 0 14px 46px}
+ol.steps > li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+ol.steps > li::after{content:"";position:absolute;left:14px;top:36px;bottom:4px;width:2px;background:var(--border)}
+ol.steps > li:last-child::after{display:none}
+kbd,.ui{font-family:var(--font);font-size:.85em;padding:1px 7px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap}
+.ui{font-weight:600}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding:2px 6px;border-radius:6px}
+dfn{font-style:normal;font-weight:600;border-bottom:2px dotted var(--brand-2)}
+
+/* Callouts */
+.callout{display:flex;gap:14px;margin:18px 0;padding:14px 18px;border-radius:12px;border-left:4px solid;font-size:.97rem}
+.callout svg{flex:none;margin-top:4px}
+.callout p{margin:0}
+.callout .t{font-weight:700;display:block}
+.tip{background:var(--tip-bg);border-color:var(--tip)} .tip .t,.tip svg{color:var(--tip)}
+.warn{background:var(--warn-bg);border-color:var(--warn)} .warn .t,.warn svg{color:var(--warn)}
+.check{background:var(--check-bg);border-color:var(--check)} .check .t,.check svg{color:var(--check)}
+
+/* Code */
+.code{position:relative;margin:16px 0;border-radius:12px;background:var(--code-bg);overflow:hidden}
+.code .bar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;font:600 .75rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:#9aa4b5;border-bottom:1px solid rgba(255,255,255,.07)}
+.copy{border:1px solid rgba(255,255,255,.15);background:transparent;color:#d5dbe5;border-radius:8px;padding:4px 10px;font:600 .78rem var(--font);cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.08)}
+.code pre{margin:0;padding:16px;overflow:auto}
+.code code{background:none;padding:0;color:var(--code-text);font-size:.85rem;line-height:1.65}
+.tok-tag{color:var(--c-tag)} .tok-attr{color:var(--c-attr)} .tok-str{color:var(--c-str)} .tok-com{color:var(--c-com);font-style:italic} .tok-cmd{color:var(--c-cmd);font-weight:600}
+
+/* Tables */
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:700}
+
+/* Quiz + complete */
+.quiz{margin-top:28px;padding:20px 22px;border-radius:12px;border:1px dashed var(--border)}
+.quiz h3{margin-top:0}
+.quiz details{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--surface-2)}
+.quiz summary{cursor:pointer;font-weight:600}
+.quiz details p{margin:8px 0 0;color:var(--muted)}
+.mistake{margin-top:20px}
+.complete{display:flex;align-items:center;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.complete input{width:22px;height:22px;accent-color:var(--brand);cursor:pointer}
+.complete label{font-weight:600;cursor:pointer}
+.complete .done-msg{color:var(--brand);font-size:.9rem;display:none}
+.complete input:checked ~ .done-msg{display:inline}
+
+/* Glossary + cheat */
+dl.gloss{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:0;margin:0}
+dl.gloss dt{font-weight:700;padding:10px 12px 10px 0;border-bottom:1px solid var(--border)}
+dl.gloss dd{margin:0;padding:10px 0;border-bottom:1px solid var(--border);color:var(--muted)}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.cheat div{padding:16px;border-radius:12px;background:var(--surface-2)}
+.cheat h4{margin:0 0 6px;font-size:1rem;color:var(--brand)}
+.cheat ul{margin:0;padding-left:18px;font-size:.93rem}
+footer{border-top:1px solid var(--border);padding:28px 20px;text-align:center;color:var(--muted);font-size:.9rem}
+.to-top{position:fixed;right:20px;bottom:20px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.to-top.show{opacity:1;pointer-events:auto}
+
+/* Responsive */
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  #menuBtn{display:inline-flex}
+  nav.toc{position:fixed;top:var(--header-h);left:0;bottom:0;width:min(320px,85vw);max-height:none;background:var(--surface);border-right:1px solid var(--border);
+    padding:16px 10px 40px;transform:translateX(-105%);transition:transform .25s;z-index:45;box-shadow:var(--shadow)}
+  nav.toc.open{transform:none}
+  .scrim{position:fixed;inset:var(--header-h) 0 0 0;background:rgba(0,0,0,.35);z-index:44;display:none}
+  .scrim.show{display:block}
+  .hero{grid-template-columns:1fr;padding:32px 24px}
+  .hero > svg{max-width:340px;margin:0 auto}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  section.level{padding:24px 18px}
+  .brand .long{display:none}
+  .btn.ghost{margin:10px 0 0}
+  dl.gloss{grid-template-columns:1fr}
+  dl.gloss dt{border-bottom:none;padding-bottom:0}
+  ol.steps > li{padding-left:40px}
+}
+@media print{
+  header.top,nav.toc,.copy,.to-top,.complete,.scrim,.btn{display:none!important}
+  .layout{display:block;padding:0}
+  body{background:#fff;color:#000;font-size:12pt}
+  section.level,.hero{box-shadow:none;border:1px solid #ccc;break-inside:avoid-page;background:#fff}
+  .quiz details{display:block} .quiz details > *{display:block}
+  .code{background:#f4f4f4} .code code{color:#000} .code .bar{color:#333}
+  a{color:#000}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+
+<header class="top">
+  <button class="icon-btn" id="menuBtn" aria-label="Open table of contents" aria-expanded="false" aria-controls="toc">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="#top">
+    <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--brand)"/><path d="M18 40l10-18 8 12 5-7 7 13z" fill="#fff"/></svg>
+    <span>Bitly <span class="long">· Zero to Hero</span></span>
+  </a>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch to dark mode">
+    <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <span id="themeLabel">Dark</span>
+  </button>
+  <div class="progress" id="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout" id="top">
+  <nav class="toc" id="toc" aria-label="Table of contents">
+    <h2>Your path</h2>
+    <ol id="tocList">
+      <li><a href="#level-0"><span class="dot">0</span>What is a short link?</a></li>
+      <li><a href="#level-1"><span class="dot">1</span>Sign up &amp; free plan</a></li>
+      <li><a href="#level-2"><span class="dot">2</span>Your first short link</a></li>
+      <li><a href="#level-3"><span class="dot">3</span>QR codes</a></li>
+      <li><a href="#level-4"><span class="dot">4</span>See who clicked</a></li>
+      <li><a href="#level-5"><span class="dot">5</span>Manage links</a></li>
+      <li><a href="#level-6"><span class="dot">6</span>Share links well</a></li>
+      <li><a href="#level-7"><span class="dot">7</span>Hero level</a></li>
+      <li><a href="#troubleshooting"><span class="dot">?</span>Troubleshooting</a></li>
+      <li><a href="#cheat-sheet"><span class="dot">★</span>Cheat sheet</a></li>
+      <li><a href="#glossary"><span class="dot">A</span>Glossary</a></li>
+    </ol>
+    <div class="overall">
+      <span id="overallText">0 of 8 levels complete</span>
+      <div class="meter"><span id="overallMeter"></span></div>
+    </div>
+  </nav>
+
+  <main id="content">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">A beginner's guide · No experience needed</div>
+        <h1>Make long links short, easy to say and easy to share with Bitly</h1>
+        <p>Long web addresses are hard to type, say out loud or fit on a flyer. <strong>Bitly</strong> turns them into short links like <code>bit.ly/perry-zoom</code>, and can make a QR code people scan with a phone. It also counts how many people clicked. This guide shows Johnny how to make, name, share and track short links, what the free plan includes, and how to stay safe with short links. Each level has a clear goal, simple steps, a checkpoint and a quick quiz.</p>
+        <a class="btn" href="#level-0">Start at Level 0
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        <a class="btn ghost" href="#cheat-sheet">Jump to cheat sheet</a>
+        <ul class="path" aria-label="Levels in this guide">
+          <li>Basics</li><li>Sign up</li><li>Shorten</li><li>QR codes</li><li>Clicks</li><li>Manage</li><li>Share well</li><li>Hero</li>
+        </ul>
+      </div>
+      <svg viewBox="0 0 320 240" role="img" aria-label="Illustration of a long link becoming a short link and a QR code">
+        <rect x="10" y="20" width="300" height="200" rx="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+        <rect x="26" y="44" width="268" height="26" rx="13" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text x="38" y="62" font-size="10" font-family="monospace" fill="var(--muted)">https://docs.google.com/document/d/1jid…/edit</text>
+        <path d="M160 80v20" stroke="var(--brand-2)" stroke-width="4" stroke-linecap="round"/><path d="M152 94l8 9 8-9" fill="none" stroke="var(--brand-2)" stroke-width="4" stroke-linecap="round"/>
+        <rect x="26" y="112" width="160" height="30" rx="15" fill="var(--brand)"/>
+        <text x="44" y="132" font-size="14" font-weight="700" font-family="monospace" fill="#fff">bit.ly/perry-zoom</text>
+        <rect x="210" y="110" width="84" height="84" rx="8" fill="#fff" stroke="var(--border)" stroke-width="2"/>
+        <rect x="218" y="118" width="22" height="22" fill="#111"/><rect x="264" y="118" width="22" height="22" fill="#111"/><rect x="218" y="164" width="22" height="22" fill="#111"/>
+        <rect x="248" y="150" width="8" height="8" fill="#111"/><rect x="262" y="160" width="8" height="8" fill="#111"/><rect x="250" y="172" width="8" height="8" fill="#111"/><rect x="274" y="176" width="8" height="8" fill="#111"/>
+        <rect x="26" y="160" width="120" height="8" rx="4" fill="var(--border)"/><rect x="26" y="176" width="90" height="8" rx="4" fill="var(--border)"/>
+      </svg>
+    </div>
+
+    <!-- LEVEL 0 -->
+    <section class="level" id="level-0" aria-labelledby="h-l0">
+      <div class="level-head"><span class="badge">L0</span><div><h2 id="h-l0">What is a short link?</h2><p class="sub">The big picture, in plain English. About 5 minutes.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Understand what a link shortener does and the words Bitly uses.</p>
+
+      <ul>
+        <li>A <dfn>long link</dfn> (or destination URL) is the real web address, like a Google Doc link.</li>
+        <li>A <dfn>short link</dfn> points to the long one. When someone opens it, Bitly sends them on to the real page. This is called a <dfn>redirect</dfn>.</li>
+        <li>The <dfn>back-half</dfn> is the part after <code>bit.ly/</code>. Custom back-halves make links easy to read: <code>bit.ly/perry-zoom</code> instead of <code>bit.ly/3XyZ9qA</code>.</li>
+        <li>A <dfn>QR code</dfn> is a square picture a phone camera scans to open a link.</li>
+      </ul>
+
+      <h3>When short links help</h3>
+      <ul>
+        <li>Saying a link out loud ("go to bit dot l-y slash perry-zoom").</li>
+        <li>Printing it on a flyer, bulletin or slide.</li>
+        <li>Texting a long Google Drive or Zoom link.</li>
+        <li>Seeing how many people clicked.</li>
+      </ul>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>You can explain in one sentence: "A short link sends people on to a long web address."</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. What is the back-half?</summary><p>The part after bit.ly/.</p></details>
+        <details><summary>2. Why use a custom back-half?</summary><p>It's easy to read, say and remember.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-0" data-level="0"><label for="done-0">Mark Level 0 complete</label><span class="done-msg">Nice work! 🎉</span></div>
+    </section>
+
+    <!-- LEVEL 1 -->
+    <section class="level" id="level-1" aria-labelledby="h-l1">
+      <div class="level-head"><span class="badge">L1</span><div><h2 id="h-l1">Sign up and know the free plan</h2><p class="sub">Limits matter here. About 10 minutes.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Create a free Bitly account and know what the free plan allows.</p>
+
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Go to <a href="https://bitly.com" target="_blank" rel="noopener">bitly.com</a> → <span class="ui">Sign up free</span>. Google sign-in is easiest.</li>
+        <li>Choose the <strong>Free</strong> plan.</li>
+        <li><strong>Phone:</strong> the Bitly app is optional. The website works in your phone's browser too.</li>
+      </ol>
+
+      <h3>The free plan (it's small)</h3>
+      <p>Bitly's free plan has become quite limited. Recent reviews describe roughly:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Free plan</th><th>About</th></tr></thead>
+        <tbody>
+          <tr><td>New short links</td><td>a handful per month (around 5)</td></tr>
+          <tr><td>QR codes</td><td>a couple per month (around 2)</td></tr>
+          <tr><td>Clicks</td><td>unlimited; links don't expire</td></tr>
+          <tr><td>Click counts</td><td>basic</td></tr>
+          <tr><td>Ad page</td><td>people who open free links may see a short Bitly preview or ad page before the real page</td></tr>
+        </tbody>
+      </table></div>
+      <p>Paid plans raise the limits, remove the ad page and add more features. Limits change, so check <a href="https://bitly.com/pages/pricing" target="_blank" rel="noopener">bitly.com/pages/pricing</a>.</p>
+
+      <div class="callout tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><p><span class="t">Spend links wisely</span>With only a few free links a month, save them for links you'll say out loud or print. For links you just click, share the normal link.</p></div>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>Your Bitly account open, and you've found your monthly limits in your account.</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. Do free Bitly links expire?</summary><p>No, according to recent reviews. Check Bitly's own pricing page.</p></details>
+        <details><summary>2. What might visitors see before the real page on a free link?</summary><p>A short Bitly preview or ad page.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-1" data-level="1"><label for="done-1">Mark Level 1 complete</label><span class="done-msg">Signed up! 🔑</span></div>
+    </section>
+
+    <!-- LEVEL 2 -->
+    <section class="level" id="level-2" aria-labelledby="h-l2">
+      <div class="level-head"><span class="badge">L2</span><div><h2 id="h-l2">Make your first short link</h2><p class="sub">With a custom back-half. About 10 minutes.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Shorten a long link and give it a name people can remember.</p>
+
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Copy the long link you want to share, like a Google Doc or a guide page.</li>
+        <li>In Bitly, click <span class="ui">Create new</span> → <span class="ui">Link</span>.</li>
+        <li>Paste the long link into <strong>Destination</strong>.</li>
+        <li>Add a <strong>Title</strong> so you can find it later, like <code>Perry Zoom page</code>.</li>
+        <li>Type a <strong>custom back-half</strong>, like <code>perry-zoom</code>, if your plan allows.</li>
+        <li>Click <span class="ui">Create</span>, then <span class="ui">Copy</span>.</li>
+        <li>Test it: open the short link in a new tab. Does it go to the right page?</li>
+      </ol>
+
+      <h3>Good back-half names</h3>
+      <ul>
+        <li>Short and lowercase: <code>perry-zoom</code>, <code>bible-study-jan</code>.</li>
+        <li>Use dashes, not spaces.</li>
+        <li>Avoid letters that look alike, like <code>l</code> and <code>1</code>, if people will type it.</li>
+      </ul>
+
+      <div class="callout warn mistake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><p><span class="t">Check sharing first</span>Shortening a Google Doc doesn't make it public. Set the Doc's sharing (for example "Anyone with the link: Viewer") before you share the short link.</p></div>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>A working short link with a readable back-half that opens the right page.</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. What should you always do after making a link?</summary><p>Test it in a new tab.</p></details>
+        <details><summary>2. Does a short link make a private Google Doc public?</summary><p>No. Set the Doc's sharing yourself.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-2" data-level="2"><label for="done-2">Mark Level 2 complete</label><span class="done-msg">Short link made! 🔗</span></div>
+    </section>
+
+    <!-- LEVEL 3 -->
+    <section class="level" id="level-3" aria-labelledby="h-l3">
+      <div class="level-head"><span class="badge">L3</span><div><h2 id="h-l3">QR codes</h2><p class="sub">Scan to open. About 10 minutes.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Make a QR code and put it on a flyer.</p>
+
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>In Bitly, <span class="ui">Create new</span> → <span class="ui">QR Code</span>, or open a link and choose to add a QR code.</li>
+        <li>Paste the destination link and give it a title.</li>
+        <li>Change the color or add a logo if your plan allows. Keep good contrast: dark code on a light background.</li>
+        <li><span class="ui">Download</span> as PNG (for documents) or SVG (for print, if offered).</li>
+        <li>Put it on a Google Doc flyer or slide, with the short link printed under it for people who can't scan.</li>
+        <li>Test it with your phone camera before you print.</li>
+      </ol>
+
+      <div class="callout tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><p><span class="t">Size</span>Print QR codes at least about 1 inch (2.5 cm) wide so phones can read them.</p></div>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>A flyer with a QR code that opens the right page when you scan it.</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. What should you print under a QR code?</summary><p>The short link, for people who can't scan.</p></details>
+        <details><summary>2. What do you do before printing?</summary><p>Test it with your phone camera.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-3" data-level="3"><label for="done-3">Mark Level 3 complete</label><span class="done-msg">Scan ready! 📱</span></div>
+    </section>
+
+    <!-- LEVEL 4 -->
+    <section class="level" id="level-4" aria-labelledby="h-l4">
+      <div class="level-head"><span class="badge">L4</span><div><h2 id="h-l4">See who clicked</h2><p class="sub">Click and scan counts. About 10 minutes.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Check how many times a link was clicked or a code was scanned.</p>
+
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Open <span class="ui">Links</span> (or <span class="ui">QR Codes</span>) in the left menu.</li>
+        <li>Click a link to see its total <strong>clicks</strong> or <strong>scans</strong>.</li>
+        <li>Paid plans show more detail, like dates, places and devices.</li>
+        <li>Make one link per place you share it (for example <code>perry-zoom-flyer</code> and <code>perry-zoom-text</code>) to see which worked best, if you have links to spare.</li>
+      </ol>
+
+      <div class="callout tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><p><span class="t">Counts aren't people</span>One person may click twice, and some apps open links automatically to preview them. Treat click counts as a rough guide.</p></div>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>The click count on your first link after you and a friend each opened it.</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. Where do you see clicks?</summary><p>Open the link in the Links list.</p></details>
+        <details><summary>2. Does 10 clicks mean 10 people?</summary><p>Not always. It's a rough guide.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-4" data-level="4"><label for="done-4">Mark Level 4 complete</label><span class="done-msg">Counting! 📊</span></div>
+    </section>
+
+    <!-- LEVEL 5 -->
+    <section class="level" id="level-5" aria-labelledby="h-l5">
+      <div class="level-head"><span class="badge">L5</span><div><h2 id="h-l5">Manage your links</h2><p class="sub">Find, tidy and update. About 10 minutes.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Keep your links organized, and know what you can change.</p>
+
+      <ul>
+        <li><strong>Titles and tags:</strong> give every link a clear title, and tag them (like <code>perry</code>, <code>bible-study</code>) to find them fast.</li>
+        <li><strong>Search:</strong> use the search box in Links.</li>
+        <li><strong>Hide or archive</strong> links you no longer use, so the list stays clean.</li>
+        <li><strong>Changing where a link goes:</strong> on many plans you can't change the destination after creating a link; paid plans may allow editing redirects. If the page moves, you may need a new short link.</li>
+      </ul>
+
+      <h3>Keep a link list</h3>
+      <p>Make a simple Google Sheet: <code>Short link</code>, <code>Goes to</code>, <code>Where shared</code>, <code>Date</code>. If a page moves (like a guide moving to another GitHub account), you'll know which short links to replace.</p>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>Your links titled and tagged, and a link list in Google Sheets.</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. Why keep a link list in Sheets?</summary><p>To know which short links to replace if a page moves.</p></details>
+        <details><summary>2. Can you always change where a free link goes?</summary><p>Not always. Editing redirects may need a paid plan.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-5" data-level="5"><label for="done-5">Mark Level 5 complete</label><span class="done-msg">Organized! 🗂️</span></div>
+    </section>
+
+    <!-- LEVEL 6 -->
+    <section class="level" id="level-6" aria-labelledby="h-l6">
+      <div class="level-head"><span class="badge">L6</span><div><h2 id="h-l6">Share links well</h2><p class="sub">Out loud, in print and in messages. About 10 minutes.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Share short links so people can use them easily and trust them.</p>
+
+      <ul>
+        <li><strong>Out loud:</strong> spell it slowly: "bit dot L-Y slash perry dash zoom."</li>
+        <li><strong>In print:</strong> use a QR code and the short link together.</li>
+        <li><strong>In a message:</strong> say what it is: "Here's the Zoom link for Tuesday's Bible study: bit.ly/perry-zoom".</li>
+        <li><strong>On slides:</strong> big text, and a QR code in the corner.</li>
+      </ul>
+
+      <div class="callout tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><p><span class="t">Tell people about the preview page</span>On the free plan, visitors may see a Bitly page before your page. Tell them: "Click Continue to go to the page."</p></div>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>One short link shared in a message with a clear description, and a friend who opened it easily.</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. What should a message with a short link include?</summary><p>What the link is for.</p></details>
+        <details><summary>2. What two things go together in print?</summary><p>A QR code and the short link.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-6" data-level="6"><label for="done-6">Mark Level 6 complete</label><span class="done-msg">Shared well! 📣</span></div>
+    </section>
+
+    <!-- LEVEL 7 -->
+    <section class="level" id="level-7" aria-labelledby="h-l7">
+      <div class="level-head"><span class="badge">L7</span><div><h2 id="h-l7">Hero level: safety and a naming system</h2><p class="sub">Trust and order.</p></div></div>
+      <p class="goal"><strong>Goal:</strong> Stay safe with short links, and use a naming system that scales.</p>
+
+      <h3>Short links and safety</h3>
+      <ul>
+        <li>A short link hides where it goes. Scammers use that.</li>
+        <li><strong>Before you click a short link from someone you don't know,</strong> try adding a <code>+</code> to the end (like <code>bit.ly/abc123+</code>) to see a Bitly info page showing the real destination, if Bitly offers it. Or point at the link and check the preview.</li>
+        <li>Never type passwords or card numbers on a page you reached from a short link in a surprise message. Go to the real website yourself.</li>
+        <li>Only shorten links you trust. Your name is on what you share.</li>
+      </ul>
+
+      <h3>A naming system</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Pattern</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>group-thing</td><td><code>perry-zoom</code>, <code>perry-notes</code></td></tr>
+          <tr><td>group-thing-date</td><td><code>bible-study-2027-01</code></td></tr>
+          <tr><td>trp-topic (like Thomas's)</td><td><code>trp-free-edu</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>When to skip Bitly</h3>
+      <ul>
+        <li>For links people only click (not type), the normal link is fine.</li>
+        <li>For your own website, a GitHub Pages address (like <code>yourname.github.io/zoom</code>) is already short, and you control it. See the GitHub Pages guide.</li>
+      </ul>
+
+      <div class="callout check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><p><span class="t">What you should see</span>Your own naming pattern written at the top of your link list, and one short link checked with the + preview.</p></div>
+
+      <div class="quiz"><h3>Quick quiz</h3>
+        <details><summary>1. How can you check where a Bitly link goes before clicking?</summary><p>Try adding a + to the end, or check the preview.</p></details>
+        <details><summary>2. When can you skip Bitly?</summary><p>When people only click the link, or when your own address is already short.</p></details>
+      </div>
+      <div class="complete"><input type="checkbox" id="done-7" data-level="7"><label for="done-7">Mark Level 7 complete</label><span class="done-msg">You're a Bitly hero! 🦸</span></div>
+    </section>
+
+    <!-- TROUBLESHOOTING -->
+    <section class="level" id="troubleshooting" aria-labelledby="h-tr">
+      <div class="level-head"><span class="badge">?</span><div><h2 id="h-tr">Troubleshooting</h2><p class="sub">Common problems and how to fix them.</p></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><strong>"Limit reached"</strong></td><td>Free plan's monthly limit</td><td>Wait until next month, share the normal link, or upgrade.</td></tr>
+          <tr><td><strong>The back-half I want is taken</strong></td><td>Someone else used it</td><td>Add a word or date: <code>perry-zoom-fl</code>.</td></tr>
+          <tr><td><strong>The link opens "You need access"</strong></td><td>The Google file isn't shared</td><td>Change the file's sharing settings.</td></tr>
+          <tr><td><strong>People land on a Bitly page first</strong></td><td>Free plan preview or ad page</td><td>Tell them to click Continue, or upgrade.</td></tr>
+          <tr><td><strong>The link goes to a "not found" page</strong></td><td>The page moved</td><td>Make a new short link to the new address, and update your link list.</td></tr>
+          <tr><td><strong>QR code won't scan</strong></td><td>Too small or low contrast</td><td>Print it bigger, dark on light.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><p><span class="t">Still stuck?</span>Visit <a href="https://support.bitly.com" target="_blank" rel="noopener">Bitly Support</a>.</p></div>
+    </section>
+
+    <!-- CHEAT SHEET -->
+    <section class="level" id="cheat-sheet" aria-labelledby="h-cs">
+      <div class="level-head"><span class="badge">★</span><div><h2 id="h-cs">Cheat sheet</h2><p class="sub">Everything on one screen. Print this section for your desk.</p></div></div>
+      <div class="cheat">
+        <div><h4>Make</h4><ul><li><code>bitly.com</code> → Create new</li><li>Link or QR Code</li><li>Title + custom back-half</li><li>Test it in a new tab</li></ul></div>
+        <div><h4>Free plan</h4><ul><li>A few links a month</li><li>A couple of QR codes</li><li>Links don't expire</li><li>Possible preview page</li></ul></div>
+        <div><h4>Share</h4><ul><li>Say what it's for</li><li>QR + short link in print</li><li>Spell it out loud</li><li>Check file sharing first</li></ul></div>
+        <div><h4>Stay safe</h4><ul><li>Add <code>+</code> to preview</li><li>Don't type passwords after surprise links</li><li>Keep a link list in Sheets</li><li>Only shorten trusted links</li></ul></div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section class="level" id="glossary" aria-labelledby="h-gl">
+      <div class="level-head"><span class="badge">A–Z</span><div><h2 id="h-gl">Glossary</h2><p class="sub">Every term in this guide, in plain English.</p></div></div>
+      <dl class="gloss">
+        <dt>Back-half</dt><dd>The part of a short link after bit.ly/.</dd>
+        <dt>Bitly</dt><dd>A service that makes short links and QR codes.</dd>
+        <dt>Click count</dt><dd>How many times a link was opened.</dd>
+        <dt>Destination URL</dt><dd>The real, long web address a short link goes to.</dd>
+        <dt>Link shortener</dt><dd>A tool that turns long links into short ones.</dd>
+        <dt>Phishing</dt><dd>A scam that tricks people into giving passwords or money, often with hidden links.</dd>
+        <dt>QR code</dt><dd>A square code a phone camera scans to open a link.</dd>
+        <dt>Redirect</dt><dd>Sending a visitor from one address to another.</dd>
+        <dt>Tag</dt><dd>A label to group and find links.</dd>
+      </dl>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>Bitly: Zero to Hero · A beginner's guide (not made by or affiliated with Bitly). Bitly's plans and limits change often, so check <a href="https://bitly.com/pages/pricing" target="_blank" rel="noopener">Bitly's pricing page</a> for today's details.</p>
+</footer>
+
+<button class="icon-btn to-top" id="toTop" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function(){
+  "use strict";
+  var store = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+  var root = document.documentElement;
+
+  /* Theme */
+  var themeBtn = document.getElementById("themeBtn");
+  var themeLabel = document.getElementById("themeLabel");
+  var themeIcon = document.getElementById("themeIcon");
+  var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  function applyTheme(t){
+    root.setAttribute("data-theme", t);
+    var dark = t === "dark";
+    themeLabel.textContent = dark ? "Light" : "Dark";
+    themeIcon.innerHTML = dark ? SUN : MOON;
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  var saved = store.get("ghp-theme");
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved || (prefersDark ? "dark" : "light"));
+  themeBtn.addEventListener("click", function(){
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next); store.set("ghp-theme", next);
+  });
+
+  /* Mobile menu */
+  var menuBtn = document.getElementById("menuBtn");
+  var toc = document.getElementById("toc");
+  var scrim = document.getElementById("scrim");
+  function setMenu(open){
+    toc.classList.toggle("open", open);
+    scrim.classList.toggle("show", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close table of contents" : "Open table of contents");
+  }
+  menuBtn.addEventListener("click", function(){ setMenu(!toc.classList.contains("open")); });
+  scrim.addEventListener("click", function(){ setMenu(false); });
+  toc.addEventListener("click", function(e){ if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && toc.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
+
+  /* Reading progress + back to top */
+  var bar = document.getElementById("progress");
+  var toTop = document.getElementById("toTop");
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+    bar.style.width = pct + "%";
+    bar.setAttribute("aria-valuenow", String(Math.round(pct)));
+    toTop.classList.toggle("show", window.scrollY > 800);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+  toTop.addEventListener("click", function(){
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    document.querySelector(".brand").focus();
+  });
+
+  /* Scrollspy */
+  var links = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute("href")); });
+  function spy(){
+    var y = window.scrollY + 140, current = 0;
+    sections.forEach(function(s, i){ if (s && s.offsetTop <= y) current = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections.length - 1;
+    links.forEach(function(a, i){
+      a.classList.toggle("active", i === current);
+      if (i === current) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", spy, { passive: true });
+  spy();
+
+  /* Level completion */
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".complete input"));
+  var KEY = "ghp-complete";
+  var done = {};
+  try { done = JSON.parse(store.get(KEY) || "{}") || {}; } catch(e){ done = {}; }
+  function refresh(){
+    var count = 0;
+    boxes.forEach(function(b){
+      var lvl = b.getAttribute("data-level");
+      b.checked = !!done[lvl];
+      if (b.checked) count++;
+      var link = document.querySelector('#tocList a[href="#level-' + lvl + '"]');
+      if (link) {
+        link.classList.toggle("done", b.checked);
+        link.querySelector(".dot").textContent = b.checked ? "✓" : lvl;
+      }
+    });
+    document.getElementById("overallText").textContent = count + " of " + boxes.length + " levels complete";
+    document.getElementById("overallMeter").style.width = (count / boxes.length * 100) + "%";
+  }
+  boxes.forEach(function(b){
+    b.addEventListener("change", function(){
+      done[b.getAttribute("data-level")] = b.checked;
+      store.set(KEY, JSON.stringify(done));
+      refresh();
+    });
+  });
+  refresh();
+
+  /* Syntax coloring (works on already-escaped text) */
+  function highlight(code){
+    var lang = code.getAttribute("data-lang");
+    var src = code.innerHTML, out = src;
+    if (lang === "html") {
+      out = src.replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;[!?\/]?[\w:-]+)|("[^"\n]*")|(\s)([\w:-]+)(?==)/g, function(m, com, tag, str, sp, attr){
+        if (com) return '<span class="tok-com">' + com + '</span>';
+        if (tag) return '<span class="tok-tag">' + tag + '</span>';
+        if (str) return '<span class="tok-str">' + str + '</span>';
+        if (attr) return sp + '<span class="tok-attr">' + attr + '</span>';
+        return m;
+      }).replace(/(\??\/?&gt;)/g, '<span class="tok-tag">$1</span>');
+    } else if (lang === "css") {
+      out = src.replace(/(\/\*[\s\S]*?\*\/)|([\w-]+)(?=\s*:)|(#[0-9a-fA-F]{3,6})/g, function(m, com, prop, hex){
+        if (com) return '<span class="tok-com">' + com + '</span>';
+        if (prop) return '<span class="tok-attr">' + prop + '</span>';
+        if (hex) return '<span class="tok-str">' + hex + '</span>';
+        return m;
+      });
+    } else if (lang === "shell") {
+      out = src.split("\n").map(function(line){
+        if (/^\s*#/.test(line)) return '<span class="tok-com">' + line + '</span>';
+        return line.replace(/^(\s*)(git|cd|dig)\b/, '$1<span class="tok-cmd">$2</span>')
+                   .replace(/("[^"]*")/g, '<span class="tok-str">$1</span>');
+      }).join("\n");
+    } else if (lang === "yaml") {
+      out = src.replace(/^([\w-]+)(:)/gm, '<span class="tok-attr">$1</span>$2');
+    }
+    code.innerHTML = out;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("pre code[data-lang]"), highlight);
+
+  /* Copy buttons */
+  Array.prototype.forEach.call(document.querySelectorAll(".copy"), function(btn){
+    btn.addEventListener("click", function(){
+      var text = btn.closest(".code").querySelector("code").textContent;
+      function ok(){ btn.textContent = "Copied ✓"; setTimeout(function(){ btn.textContent = "Copy"; }, 1600); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); ok(); } catch(e){ btn.textContent = "Press Ctrl+C"; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback);
+      else fallback();
+    });
+  });
+})();
+</script>
+</body>
+</html>
